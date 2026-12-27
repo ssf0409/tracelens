@@ -38,6 +38,8 @@ top-level `tracelens.*` imports as the stable surface; submodule paths may move.
 
 ### Fixed
 
+- **`CompositeGrader` fallback when no sub-grader is a gate.** When a composite grader contains no sub-graders configured with `GATE` or `MUST_PASS` policy, `grade()` now falls back to requiring all sub-graders to pass rather than vacously passing, and raises a `ValueError` if constructed with an empty `graders` list. (#125)
+
 - **HTTP adapter network failures classified as infra errors.**
   `HTTPAPIAdapter._request_with_retry` now wraps exhausted `httpx.TransportError`
   network exceptions (connection errors, transport timeouts, pool timeouts) in
