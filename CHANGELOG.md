@@ -38,6 +38,10 @@ top-level `tracelens.*` imports as the stable surface; submodule paths may move.
 
 ### Fixed
 
+- **pass@k zero-pass boundary and inspect terminal escape sanitization.**
+  - `pass_at_k`: ensured zero passes (`c == 0`) returns `0.0` even when `n < k`, avoiding erroneous `1.0` probability returns. (#139)
+  - `tracelens inspect`: sanitized raw control bytes and ANSI escape sequences in text output values (including `expected_output` and `final_output`) to prevent terminal escape injection. (#139)
+
 - **`CompositeGrader` fallback when no sub-grader is a gate.** When a composite grader contains no sub-graders configured with `GATE` or `MUST_PASS` policy, `grade()` now falls back to requiring all sub-graders to pass rather than vacously passing, and raises a `ValueError` if constructed with an empty `graders` list. (#125)
 
 - **HTTP adapter network failures classified as infra errors.**
