@@ -8,6 +8,8 @@ top-level `tracelens.*` imports as the stable surface; submodule paths may move.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-28
+
 ### Changed
 
 - **Mean score reports the trials it leaves out.**
@@ -23,7 +25,7 @@ top-level `tracelens.*` imports as the stable surface; submodule paths may move.
     `task_summaries[].mean_score` into a baseline must skip `null`.
   - Artifacts written before this still load with the values they recorded.
 
-  (#114)
+  (#114, #192)
 - **A stored metric the run did not measure is no longer silently skipped.**
   The baseline gate records per task `unscored_trials` and
   `unmeasured_metrics`. A metric the baseline stores but the run produced no
@@ -34,23 +36,21 @@ top-level `tracelens.*` imports as the stable surface; submodule paths may move.
   Before, the metric dropped out of the comparison: a task that went from
   graded failures to timeouts every run could pass with exit 0 beside a
   healthy task. A `mean_score`-only baseline in the same situation now says
-  that no trial had a score, instead of "shares no metric". (#114)
+  that no trial had a score, instead of "shares no metric". (#114, #192)
 
 ### Fixed
 
-- **pass@k zero-pass boundary and inspect terminal escape sanitization.**
-  - `pass_at_k`: ensured zero passes (`c == 0`) returns `0.0` even when `n < k`, avoiding erroneous `1.0` probability returns. (#139)
-  - `tracelens inspect`: sanitized raw control bytes and ANSI escape sequences in text output values (including `expected_output` and `final_output`) to prevent terminal escape injection. (#139)
-
-- **`CompositeGrader` fallback when no sub-grader is a gate.** When a composite grader contains no sub-graders configured with `GATE` or `MUST_PASS` policy, `grade()` now falls back to requiring all sub-graders to pass rather than vacously passing, and raises a `ValueError` if constructed with an empty `graders` list. (#125)
-
-- **HTTP adapter network failures classified as infra errors.**
-  `HTTPAPIAdapter._request_with_retry` now wraps exhausted `httpx.TransportError`
-  network exceptions (connection errors, transport timeouts, pool timeouts) in
-  `InfraError` rather than raising raw httpx exceptions that fail to subclass
-  `ConnectionError`. Downstream runs classify outages as `INFRA_ERROR` instead
-  of `FAILED`, triggering `--max-infra-retries` and preventing false-alarm 0%
-  pass rate regressions while HTTP 4xx/5xx responses remain agent failures (#122).
+- **`pass_at_k` returns 0.0 when no trial passes**, including when the run
+  has fewer than `k` trials. That case previously returned 1.0. (#139, #144)
+- **`tracelens inspect` escapes control characters** in displayed text,
+  including `expected_output` and `final_output`, so ANSI sequences in
+  a transcript cannot control the terminal. (#139, #144)
+- **`CompositeGrader` requires every sub-grader to pass** when none uses
+  `GATE` or `MUST_PASS`. An empty grader list raises `ValueError`. (#125, #149)
+- **The HTTP adapter classifies exhausted transport retries as infrastructure
+  errors.** Connection failures and transport timeouts now raise `InfraError`,
+  so the runner can retry the trial under `--max-infra-retries`. HTTP 4xx
+  and 5xx responses still count as agent failures. (#122, #160)
 
 - **`mean_score` means the same thing in the report, the baseline gate and
   `compare`.** The trials at issue are gradable but have no score: a
@@ -70,7 +70,7 @@ top-level `tracelens.*` imports as the stable surface; submodule paths may move.
     `pass_rate` and can raise its `mean_score`, so read the unscored count
     beside it.
 
-  (#114)
+  (#114, #192)
 
 ## [0.7.0] - 2026-10-14
 
